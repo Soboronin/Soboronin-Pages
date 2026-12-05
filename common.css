@@ -3,11 +3,11 @@
    ページ固有のスタイルは各HTMLの <style> にあります。右下のマスコットのスタイルも、このファイルの最後にあります。 */
 
 :root {
-  --bg: #faf6ee;
-  --ink: #201c16;
-  --ink-dim: #6b6559;
-  --ink-mute: #797265; /* 白背景で 4.8:1(以前の #9a9284 は 3.1:1 で、小さい文字には薄すぎた) */
-  --card-border: #201c16;
+  --bg: #ecebf1;
+  --ink: #26232f;
+  --ink-dim: #5f5b6e;
+  --ink-mute: #6c687a; /* 白背景で 5.4:1(以前の #9a9284 は 3.1:1 で、小さい文字には薄すぎた) */
+  --card-border: #26232f;
   --yellow: #ffd23f;
   --teal: #37b7a4;
   --pink: #ff6b7a;
@@ -48,7 +48,7 @@ body {
   overflow-x: hidden;
   background: var(--bg);
   color: var(--ink);
-  font-family: "Zen Kaku Gothic New", "Hiragino Kaku Gothic ProN", sans-serif;
+  font-family: "M PLUS 1", "Hiragino Sans", "Hiragino Kaku Gothic ProN", sans-serif;
   display: flex;
   justify-content: center;
   padding: 32px 20px 60px;
@@ -121,7 +121,7 @@ main { width: 100%; max-width: 560px; }
   right: -5px;
   bottom: 5px;
   height: 9px;
-  background: var(--yellow);
+  background: var(--magenta);
   border-radius: 3px;
   transform: rotate(-1.2deg);
   z-index: -1;
