@@ -1,3 +1,9 @@
+/* M PLUS 1 (SIL OFL)。サイトで使う文字だけに絞って自前で配信している → tools/subset_font.py
+   同じ場所から読み込むので、ページを移っても代わりのフォントが一瞬見える、ということが起きにくい */
+@font-face { font-family: "M PLUS 1"; font-weight: 400; font-style: normal; font-display: block; src: url("fonts/mplus1-regular.woff2") format("woff2"); }
+@font-face { font-family: "M PLUS 1"; font-weight: 500; font-style: normal; font-display: block; src: url("fonts/mplus1-medium.woff2") format("woff2"); }
+@font-face { font-family: "M PLUS 1"; font-weight: 700; font-style: normal; font-display: block; src: url("fonts/mplus1-bold.woff2") format("woff2"); }
+
 /* 全ページ共通のスタイル(index / tools / portfolio / oc)
    ナビ・余白・ヘッダー(バッジ/見出し/リード文)・配色はここだけで管理します。
    ページ固有のスタイルは各HTMLの <style> にあります。右下のマスコットのスタイルも、このファイルの最後にあります。 */
