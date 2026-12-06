@@ -71,34 +71,52 @@
   /* --- 世界観フィルター(単一選択) --- */
   .world-filters {
     display: flex;
-    gap: 8px;
-    margin: 22px 0;
+    gap: 4px;
+    margin: 22px 0 0;
   }
 
+  /* 世界観は、下の白い面につながるタブ(選んでいるタブだけ白くなって、面とひと続きに見える) */
   .world-filters button {
     font-family: inherit;
     flex: 1;
-    padding: 9px 14px;
-    border: 2.5px solid var(--card-border);
-    border-radius: 10px;
+    min-height: 46px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: 14px 14px 0 0;
+    background: transparent;
     font-weight: 700;
-    font-size: 13px;
-    background: #fff;
-    color: var(--ink);
+    font-size: 13.5px;
+    color: var(--ink-mute);
     cursor: pointer;
   }
 
   .world-filters button.active {
-    background: var(--ink);
-    color: var(--bg);
+    background: #fff;
+    color: var(--ink);
   }
+
+  .world-filters button:focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: -3px;
+  }
+
+  /* タブとつながる白い面(所属フィルターとキャスト一覧が入る)。
+     先頭のタブを選んでいるときは左上、末尾のタブのときは右上を角丸にしない */
+  .world-panel {
+    background: #fff;
+    border-radius: 14px;
+    padding: 16px 14px 18px;
+    margin-bottom: 28px;
+  }
+  .world-filters:has(button:first-child.active) + .world-panel { border-radius: 0 14px 14px 14px; }
+  .world-filters:has(button:last-child.active) + .world-panel { border-radius: 14px 0 14px 14px; }
 
   /* --- キャスト一覧(タップでそのキャラまでジャンプ) --- */
   .cast-index {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
     gap: 14px 6px;
-    margin-bottom: 28px;
+    margin: 0;
   }
 
   .cast-item {
@@ -148,29 +166,9 @@
   }
 
   /* --- 所属フィルター(とどのつまり限定・複数選択可) --- */
+  /* 見た目は common.css の .chips(先頭は「すべて」。JS が作る) */
   .affil-filters {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin: 0 0 22px;
-  }
-
-  .affil-filters button {
-    font-family: inherit;
-    flex: 1 1 0;
-    padding: 6px 8px;
-    border: 2px solid var(--card-border);
-    border-radius: 999px;
-    font-weight: 700;
-    font-size: 12px;
-    background: #fff;
-    color: var(--ink);
-    cursor: pointer;
-  }
-
-  .affil-filters button.active {
-    background: var(--ink);
-    color: var(--bg);
+    margin: 0 0 14px;
   }
 
   .oc-card {
@@ -234,7 +232,7 @@
     gap: 8px;
     padding: 8px 14px 8px 8px;
     background: #fff;
-    border: 2.5px solid var(--card-border);
+    border: 2px solid var(--card-border);
     border-radius: 999px;
     text-decoration: none;
     color: var(--ink);
@@ -309,17 +307,15 @@
   .oc-card {
     position: relative;
     background: #fff;
-    border: 2.5px solid var(--card-border);
     border-radius: 16px;
     padding: 22px;
-    box-shadow: 4px 4px 0 var(--card-border);
     scroll-margin-top: 20px;
   }
 
   /* UTAU配布ページへのブックマーク風リンク */
   .utau-badge {
     position: absolute;
-    top: -3px;
+    top: 0;
     right: 24px;
     width: 32px;
     height: 42px;
@@ -499,7 +495,7 @@
   .costume-select button {
     font-family: inherit;
     padding: 6px 11px;
-    border: 1.5px solid var(--card-border);
+    border: 1.5px solid var(--line-soft);
     border-radius: 999px;
     font-size: 10px;
     font-weight: 700;
@@ -512,6 +508,7 @@
   }
 
   .costume-select button.active {
+    border-color: var(--ink);
     background: var(--ink);
     color: var(--bg);
   }
@@ -743,11 +740,14 @@
   -->
   <div class="world-filters" id="worldFilters" role="group" aria-label="世界観"></div>
 
-  <!-- 所属フィルター: とどのつまり(world-a)のキャラのみ対象。複数選択可(OR条件) -->
-  <div class="affil-filters" id="affilFilters" role="group" aria-label="所属で絞り込み"></div>
+  <!-- 世界観タブとつながる白い面。所属フィルターとキャスト一覧を入れる -->
+  <div class="world-panel">
+    <!-- 所属フィルター: とどのつまり(world-a)のキャラのみ対象。複数選択可(OR条件)。先頭の「すべて」はJSが作る -->
+    <div class="affil-filters chips fill" id="affilFilters" role="group" aria-label="所属で絞り込み"></div>
 
-  <!-- キャスト一覧: 各キャラの thumb(顔アイコン)から自動生成。未指定なら点線のプレースホルダー -->
-  <div class="cast-index" id="castIndex"></div>
+    <!-- キャスト一覧: 各キャラの thumb(顔アイコン)から自動生成。未指定なら点線のプレースホルダー -->
+    <div class="cast-index" id="castIndex"></div>
+  </div>
 
   <div class="oc-list" id="ocList">
     <noscript><p class="lede">キャラクター紹介の表示には JavaScript が必要です。</p></noscript>
@@ -837,9 +837,13 @@
     }
     const affilFilters = document.getElementById('affilFilters');
     if (affilFilters) {
-      affilFilters.innerHTML = Object.keys(affils).map(k =>
-        '<button type="button" data-affil="' + esc(k) + '">' + esc(affils[k].label) + '</button>'
-      ).join('');
+      // 先頭の「すべて」は、所属が1つも選ばれていないとき(=全員表示中)だけ点灯する
+      affilFilters.innerHTML = '<button type="button" class="active" data-all="1">すべて</button>' +
+        Object.keys(affils).map(k =>
+          '<button type="button" data-affil="' + esc(k) + '">' +
+          (affils[k].icon ? '<span class="chip-icon" aria-hidden="true" data-bg="' + esc(affils[k].icon) + '"></span>' : '') + // 画像は最初の描画のあとで指定する(下の afterFirstPaint)
+          esc(affils[k].label) + '</button>'
+        ).join('');
     }
 
     // --- キャラクターカード ---
@@ -1012,7 +1016,7 @@
     showProblems();
 
     window.afterFirstPaint(function () {
-      document.querySelectorAll('.affil-icon[data-bg]').forEach(function (e) {
+      document.querySelectorAll('.affil-icon[data-bg], .chip-icon[data-bg]').forEach(function (e) {
         e.style.backgroundImage = "url('" + e.dataset.bg + "')";
       });
     });
@@ -1406,10 +1410,17 @@
     });
   }
 
+  // 「すべて」は、所属が1つも選ばれていないときだけ点灯する
+  function syncAffilButtons() {
+    const all = affilFilters.querySelector('[data-all]');
+    if (all) all.classList.toggle('active', activeAffils.size === 0);
+    syncPressed(affilFilters);
+  }
+
   function clearAffils() {
     activeAffils.clear();
     affilFilters.querySelectorAll('button').forEach(b => b.classList.remove('active'));
-    syncPressed(affilFilters);
+    syncAffilButtons();
     refreshCards(false);
     refreshCastIndex();
   }
@@ -1417,15 +1428,21 @@
   affilFilters.addEventListener('click', function (e) {
     const btn = e.target.closest('button');
     if (!btn) return;
-    const a = btn.dataset.affil;
-    if (activeAffils.has(a)) {
-      activeAffils.delete(a);
-      btn.classList.remove('active');
+    if (btn.hasAttribute('data-all')) {
+      if (activeAffils.size === 0) return; // すでに全員表示中
+      activeAffils.clear();
+      affilFilters.querySelectorAll('button').forEach(b => b.classList.remove('active'));
     } else {
-      activeAffils.add(a);
-      btn.classList.add('active');
+      const a = btn.dataset.affil;
+      if (activeAffils.has(a)) {
+        activeAffils.delete(a);
+        btn.classList.remove('active');
+      } else {
+        activeAffils.add(a);
+        btn.classList.add('active');
+      }
     }
-    syncPressed(affilFilters);
+    syncAffilButtons();
     refreshCards(true);
     refreshCastIndex();
 
@@ -1443,7 +1460,7 @@
     // 所属フィルターは世界観を切り替えるたびにリセットする
     activeAffils.clear();
     affilFilters.querySelectorAll('button').forEach(b => b.classList.remove('active'));
-    syncPressed(affilFilters);
+    syncAffilButtons();
     affilFilters.style.display = world === 'world-a' ? 'flex' : 'none';
 
     refreshCastIndex();

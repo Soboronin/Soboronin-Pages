@@ -72,28 +72,7 @@
 
   /* --- カテゴリフィルター(複数選択可) --- */
   .filters {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
     margin-bottom: 22px;
-  }
-
-  .filters button {
-    font-family: inherit;
-    padding: 8px 16px;
-    border: 2.5px solid var(--card-border);
-    border-radius: 999px;
-    font-weight: 700;
-    font-size: 13px;
-    background: #fff;
-    color: var(--ink);
-    cursor: pointer;
-    transition: background 0.12s ease, color 0.12s ease;
-  }
-
-  .filters button.active {
-    background: var(--ink);
-    color: var(--bg);
   }
 
   /* --- ギャラリー --- */
@@ -113,7 +92,7 @@
     padding: 0;
     font: inherit;
     text-align: left;
-    border: 2.5px solid var(--card-border);
+    border: 2px solid var(--card-border);
     border-radius: 12px;
     overflow: hidden;
     text-decoration: none;
@@ -121,14 +100,14 @@
     /* 角丸の内側に白い線が出ないよう、カード自体の地は枠と同じ色にする
        (白だと、暗いサムネの角で、枠と画像のすき間から白がにじんで見える。説明欄だけ白にしている) */
     background: var(--card-border);
-    box-shadow: 3px 3px 0 var(--card-border);
+    box-shadow: 2px 2px 0 var(--card-border);
     cursor: pointer;
     transition: opacity 0.18s ease, transform 0.18s ease, box-shadow 0.12s ease;
   }
 
   .art-card:hover {
     transform: translate(-2px, -2px);
-    box-shadow: 5px 5px 0 var(--card-border);
+    box-shadow: 4px 4px 0 var(--card-border);
   }
 
   .art-card:focus-visible {
@@ -159,7 +138,7 @@
     width: 100%;
     aspect-ratio: 1 / 1;
     overflow: hidden;
-    border-bottom: 2.5px solid var(--card-border);
+    border-bottom: 2px solid var(--card-border);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -439,9 +418,10 @@
     - 再生アイコンのバッジは自動で付きます
 
 
-    3. カテゴリを増やしたい場合は、下の .filters 内にボタンを追加してください
+    3. カテゴリを増やしたい場合は、下の .filters 内にボタンを追加してください(先頭の「すべて」は残してください)
   -->
-  <div class="filters" id="filters" role="group" aria-label="カテゴリで絞り込み">
+  <div class="filters chips" id="filters" role="group" aria-label="カテゴリで絞り込み">
+    <button type="button" class="active" aria-pressed="true" data-filter="all">すべて</button>
     <button type="button" aria-pressed="false" data-filter="video">動画制作</button>
     <button type="button" aria-pressed="false" data-filter="illust">イラスト制作</button>
     <button type="button" aria-pressed="false" data-filter="animation">アニメーション制作</button>
@@ -678,7 +658,7 @@
     <img class="lightbox-img" id="lightboxImg" src="" alt="" style="display:none;">
     <iframe class="lightbox-video" id="lightboxVideo" src="" style="display:none;" allow="autoplay; encrypted-media" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
     <p class="lightbox-cap" id="lightboxCap"></p>
-    <a class="lightbox-yt" id="lightboxYt" href="#" target="_blank" rel="noopener noreferrer" hidden>YouTubeで見る ↗</a>
+    <a class="lightbox-yt" id="lightboxYt" href="#" target="_blank" rel="noopener noreferrer" hidden>YouTubeで見る</a>
     <p class="lightbox-count" id="lightboxCount" aria-live="polite"></p>
   </div>
   <button type="button" class="lightbox-nav lightbox-prev" id="lightboxPrev" aria-label="前の作品" hidden>
@@ -836,18 +816,28 @@
     });
   }
 
+  // 「すべて」は、カテゴリが1つも選ばれていないときだけ点灯する(その状態が「全部表示中」)
+  function syncFilterButtons() {
+    filters.querySelectorAll('button').forEach(b => {
+      const on = b.dataset.filter === 'all' ? activeFilters.size === 0 : activeFilters.has(b.dataset.filter);
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+
   filters.addEventListener('click', function (e) {
     const btn = e.target.closest('button');
     if (!btn) return;
     const f = btn.dataset.filter;
-    if (activeFilters.has(f)) {
+    if (f === 'all') {
+      if (activeFilters.size === 0) return; // すでに全部表示中
+      activeFilters.clear();
+    } else if (activeFilters.has(f)) {
       activeFilters.delete(f);
-      btn.classList.remove('active');
     } else {
       activeFilters.add(f);
-      btn.classList.add('active');
     }
-    btn.setAttribute('aria-pressed', activeFilters.has(f) ? 'true' : 'false');
+    syncFilterButtons();
     applyFilters();
   });
 

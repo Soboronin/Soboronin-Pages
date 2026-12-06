@@ -4,6 +4,16 @@
 @font-face { font-family: "M PLUS 1"; font-weight: 500; font-style: normal; font-display: block; src: url("fonts/mplus1-medium.woff2") format("woff2"); }
 @font-face { font-family: "M PLUS 1"; font-weight: 700; font-style: normal; font-display: block; src: url("fonts/mplus1-bold.woff2") format("woff2"); }
 
+/* ==========================================================
+   ボタンの見た目のルール(全ページ共通)
+   見た目で「押したらどうなるか」を決めておくと、初めて来た人も迷わない。
+   ・黒い縁 + ずれた影のカード/ボタン ... 別のページや外部サイトが開く
+   ・影なしの丸いチップ・タブ ......... その場で表示が切り替わる(絞り込み、世界観、衣装)
+   ・黒ベタ ........................... 「いま選んでいる」。この意味にだけ使う
+   ・縁なしの白い面 ................... 読むだけ(押せない)
+   ・破線の縁 ......................... まだ無い・準備中
+   ========================================================== */
+
 /* 全ページ共通のスタイル(index / tools / portfolio / oc)
    ナビ・余白・ヘッダー(バッジ/見出し/リード文)・配色はここだけで管理します。
    ページ固有のスタイルは各HTMLの <style> にあります。右下のマスコットのスタイルも、このファイルの最後にあります。 */
@@ -23,6 +33,7 @@
   --green: #8bc76b;
   --sky: #4cc9f0;
   --magenta: #ff65a3;
+  --line-soft: #928da6; /* 未選択チップの縁。白背景で 3.2:1(薄い縁でも、ボタンの輪郭として見分けられる下限) */
 }
 
 * { box-sizing: border-box; }
@@ -173,6 +184,71 @@ h1 {
   .nav-tabs a { font-size: 13px; }
   h1 { font-size: 24px; }
   .badge { font-size: 10px; }
+}
+
+/* --- 絞り込みチップ(複数選択のフィルター: ポートフォリオのカテゴリ / OCの所属) ---
+   ・先頭の「すべて」は、何も選んでいないとき(=全部表示中)だけ点灯する
+   ・未選択は薄い縁、選択中は黒ベタ。アイコンがあるチップは、選択中だけアイコンが現れる
+   ・.fill を付けると、行いっぱいに広がる */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chips button {
+  font-family: inherit;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 0;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 2px solid var(--line-soft);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+}
+
+.chips.fill button {
+  flex: 1 1 auto;
+  padding: 0 8px; /* 5つ並べても1行に収まるように、少し詰める */
+  font-size: 12px;
+}
+
+.chips button.active {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.chips button:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.chip-icon {
+  flex: none;
+  width: 0;
+  height: 20px;
+  margin-left: -5px; /* 隠れている間は、gap の分も詰める */
+  opacity: 0;
+  border-radius: 50%;
+  background: var(--ink) center / 65% no-repeat;
+  transition: width 0.12s ease, margin 0.12s ease, opacity 0.12s ease;
+}
+
+.chips button.active .chip-icon {
+  width: 20px;
+  margin-left: 0;
+  opacity: 1;
 }
 
 /* ==========================================================
