@@ -78,11 +78,24 @@ function initMascot() {
     );
     observer.observe(footerEl);
   }
+
+  // スマホでは、スクロール中だけ半透明にして、タップを下のリンクに通す
+  // (見た目は common.css の #mascot.mascot-scrolling。画面の狭いときだけ効く)
+  let scrollTimer = 0;
+  window.addEventListener('scroll', function () {
+    mascotEl.classList.add('mascot-scrolling');
+    clearTimeout(scrollTimer);
+    scrollTimer = setTimeout(function () { mascotEl.classList.remove('mascot-scrolling'); }, 400);
+  }, { passive: true });
 }
 
 // defer / async で読み込まれても動くように、読み込み済みなら、すぐ始める
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initMascot);
 else initMascot();
+
+// iOS の Safari は、ページのどこかに touchstart の受け手が無いと、タップ中の :active を適用しない。
+// 押したとき影が沈む表現(a.card:active など)を効かせるための、何もしない受け手
+document.addEventListener('touchstart', function () {}, { passive: true });
 
 // --- 埋め込みブラウザ(Xアプリ内のカードプレビューなど)向けの強制再レイアウト対策 ---
 // これらは、リンクを開くと下から出てくる「シート」状のブラウザで、ユーザーがシートを

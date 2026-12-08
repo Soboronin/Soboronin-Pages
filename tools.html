@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
+<!-- build:head -->
+<!-- ここは tools/build.py が作ります。直接は編集せず、tools/build.py の PAGES を直して実行してください -->
+<meta charset="UTF-8">
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-SQ4Q495FTY"></script>
 <script>
@@ -10,9 +13,8 @@
 
   gtag('config', 'G-SQ4Q495FTY');
 </script>
-<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta property="og:title" content="そぼろ忍のツール置き場" />
+<meta property="og:title" content="そぼろ忍 | ツール置き場" />
 <meta property="og:description" content="そぼろ忍が作った、配信等で使える無料ツールのまとめ。" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="そぼろ忍" />
@@ -23,17 +25,14 @@
 <meta name="theme-color" content="#ecebf1">
 <link rel="icon" href="img/icon_soboronin.png" type="image/png">
 <link rel="apple-touch-icon" href="img/icon_soboronin.png">
-<title>ツール置き場 | そぼろ忍</title>
+<title>そぼろ忍 | ツール置き場</title>
 <meta name="description" content="そぼろ忍が作った、配信等で使える無料ツールのまとめ。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<!-- 右下のマスコット(mascot.js が JavaScript で作る画像)を、早めに取得しておく。
-     mascot.js の sdImages の先頭と同じパスにしてください -->
-<link rel="preload" as="image" href="img/oc/soboronin/soboronin_sd_01.webp" type="image/webp">
-<!-- フォントのCSSは、ページの表示を止めないように、あとから読み込みます(届くまでは代わりのフォントで表示されます)。
-     アイコンは、フォントが届くまで隠しておきます(読み込み前は「close」などの文字名が見えてしまうため)。
-     新しいアイコンを使うときは、icon_names にその名前を追加してください
-     (アルファベット順・全ページ共通の同じURLにすると、ブラウザのキャッシュが効きます) -->
+<!-- 右下のマスコット(mascot.js が作る画像)を、早めに取得しておく。他の読み込みの邪魔にならないよう優先度は低め。
+     パスは mascot.js の sdImages の先頭から自動で入る -->
+<link rel="preload" as="image" href="img/oc/soboronin/soboronin_sd_01.webp" type="image/webp" fetchpriority="low">
+<!-- アイコンは、フォントが届くまで隠しておきます(読み込み前は「close」などの文字名が見えてしまうため) -->
 <script>
   (function () {
     document.documentElement.classList.add('js');
@@ -59,6 +58,8 @@
     setTimeout(showIcons, 2500);
   })();
 </script>
+<!-- フォントのCSSは、ページの表示を止めないように、あとから読み込みます(届くまでは代わりのフォントで表示されます)。
+     アイコンを自前の配信に切り替えるには: python tools/build.py --fetch-icons -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=casino,checklist,close,content_copy,edit,favorite,format_align_left,forum,ink_pen,live_tv,mail,more_horiz,movie,music_note,pause,pets,photo,photo_camera,play_arrow,shopping_bag,shuffle,smartphone,sms,sports_esports,storefront,swap_horiz,swords,tv_gen,tv_with_assistant,visibility,visibility_off,web_stories&display=block" media="print" onload="this.media='all'">
 <noscript>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=casino,checklist,close,content_copy,edit,favorite,format_align_left,forum,ink_pen,live_tv,mail,more_horiz,movie,music_note,pause,pets,photo,photo_camera,play_arrow,shopping_bag,shuffle,smartphone,sms,sports_esports,storefront,swap_horiz,swords,tv_gen,tv_with_assistant,visibility,visibility_off,web_stories&display=block">
@@ -66,6 +67,7 @@
 <link rel="preload" as="font" type="font/woff2" href="fonts/mplus1-regular.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="fonts/mplus1-medium.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="fonts/mplus1-bold.woff2" crossorigin>
+<!-- /build:head -->
 <link rel="stylesheet" href="common.css" />
 <style>
   header { margin-bottom: 36px; }
@@ -76,88 +78,16 @@
     gap: 16px;
   }
 
-  a.card {
-    position: relative;
-    display: flex;
-    align-items: flex-start;
-    gap: 16px;
-    background: #fff;
-    border: 2px solid var(--card-border);
-    border-radius: 16px;
-    padding: 20px 22px;
-    text-decoration: none;
-    color: var(--ink);
-    box-shadow: 2px 2px 0 var(--card-border);
-    transition: transform 0.12s ease, box-shadow 0.12s ease;
-  }
-
-  a.card:hover {
-    transform: translate(-2px, -2px);
-    box-shadow: 4px 4px 0 var(--card-border);
-  }
-
-  a.card:focus-visible {
-    outline: 3px solid var(--ink);
-    outline-offset: 2px;
-  }
-
-  .icon {
-    flex: 0 0 auto;
-    width: 44px;
-    height: 44px;
-    border-radius: 12px;
-    border: 2px solid var(--card-border);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .icon.yellow { background: var(--yellow); }
-  .icon.teal { background: var(--teal); }
-  .icon.pink { background: var(--pink); }
-  .icon.purple { background: var(--purple); }
-  .icon.orange { background: var(--orange); }
-  .icon.green { background: var(--green); }
-
-  .section-title {
-    font-size: 13px;
-    font-weight: 700;
-    color: var(--ink-dim);
-    letter-spacing: 0.04em;
-    margin: 34px 0 14px;
-  }
-
-  .icon svg { width: 22px; height: 22px; }
-
-  .material-symbols-outlined {
-    font-size: 24px;
-    color: #26232f;
-    font-variation-settings: 'FILL' 0, 'wght' 500, 'GRAD' 0, 'opsz' 24;
-  }
-
-  .card-body { flex: 1; min-width: 0; }
-
-  .card-title {
-    font-size: 16px;
-    font-weight: 700;
-    margin: 0 0 6px;
-  }
-
-  .card-desc {
-    font-size: 12.5px;
-    color: var(--ink-dim);
-    line-height: 1.7;
-    margin: 0;
-  }
-
   /* 準備中カード: 全体を透かすと文字のコントラストが足りなくなる(2.4:1)ので、
-     透かさずに、点線の枠・影なし・薄めの文字色で「まだ押せない」ことを表す */
+     透かさずに、点線の枠・影なし・薄めの文字色で「まだ押せない」ことを表す
+     (カードの基本の形は common.css の .card / .card.lg) */
   .card.soon {
     background: transparent;
     border-style: dashed;
     box-shadow: none;
     pointer-events: none;
     padding: 22px 24px;
+    align-items: center;
   }
 
   .card.soon .card-title { color: var(--ink-dim); }
@@ -169,20 +99,6 @@
 
   .soon-wrap {
     margin-top: 20px;
-  }
-
-  footer {
-    margin-top: 40px;
-    text-align: center;
-    color: var(--ink-dim);
-    font-size: 11.5px;
-  }
-
-  footer a {
-    color: var(--ink);
-    text-decoration: none;
-    font-weight: 700;
-    border-bottom: 2px solid var(--pink);
   }
 
   /* --- 右下の追従SDイラスト(common.css に含まれています) --- */
@@ -207,49 +123,49 @@
 
   <h2 class="section-title">OBS向けツール</h2>
   <div class="tools">
-    <a class="card" href="https://soboronin.github.io/OBS-Random-Playlist/">
+    <a class="card lg" href="https://soboronin.github.io/OBS-Random-Playlist/">
       <span class="icon pink">
         <span class="material-symbols-outlined" aria-hidden="true">shuffle</span>
       </span>
-      <span class="card-body">
+      <div class="card-body">
         <p class="card-title">ランダム再生リンク ジェネレーター</p>
         <p class="card-desc">YouTubeの再生リストから動画をランダムに選んで自動再生する、OBS配信用のブラウザソースです。</p>
-      </span>
+      </div>
     </a>
 
-    <a class="card" href="https://soboronin.github.io/OBS-Task-Widget/">
+    <a class="card lg" href="https://soboronin.github.io/OBS-Task-Widget/">
       <span class="icon yellow">
         <span class="material-symbols-outlined" aria-hidden="true">checklist</span>
       </span>
-      <span class="card-body">
+      <div class="card-body">
         <p class="card-title">配信タスクウィジェット ジェネレーター</p>
         <p class="card-desc">複数のタスクを登録・チェックできる、OBS配信用のブラウザソースです。見た目も自由にカスタマイズできます。</p>
-      </span>
+      </div>
     </a>
   </div>
 
   <h2 class="section-title">その他のツール</h2>
   <div class="tools">
-    <a class="card" href="https://unityroom.com/games/rateup_gacha" target="_blank" rel="noopener noreferrer">
+    <a class="card lg" href="https://unityroom.com/games/rateup_gacha" target="_blank" rel="noopener noreferrer">
       <span class="icon purple">
         <span class="material-symbols-outlined" aria-hidden="true">casino</span>
       </span>
-      <span class="card-body">
+      <div class="card-body">
         <p class="card-title">確率アップ機能付きガチャ</p>
         <p class="card-desc">確率アップ演出付きのガチャを作ることができるUnity製ツールです。もとはIRIAM向けに作ったものですが、他のプラットフォームでも使えなくはないと思います。</p>
-      </span>
+      </div>
     </a>
   </div>
 
   <div class="tools soon-wrap">
-    <div class="card soon">
+    <div class="card lg soon">
       <span class="icon">
         <span class="material-symbols-outlined" aria-hidden="true">more_horiz</span>
       </span>
-      <span class="card-body">
+      <div class="card-body">
         <p class="card-title">次のツールを準備中</p>
         <p class="card-desc">気が向いたら作ります。</p>
-      </span>
+      </div>
     </div>
   </div>
 

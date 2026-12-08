@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
+<!-- build:head -->
+<!-- ここは tools/build.py が作ります。直接は編集せず、tools/build.py の PAGES を直して実行してください -->
 <meta charset="UTF-8">
 <!-- GitHub Pages は、存在しないURLを開かれると、このファイルを表示します。
      どんな深さのURL(例: /Soboronin-Pages/a/b/c)で表示されても CSS・画像・リンクが読めるように、
@@ -33,16 +35,13 @@
 <meta name="theme-color" content="#ecebf1">
 <link rel="icon" href="img/icon_soboronin.png" type="image/png">
 <link rel="apple-touch-icon" href="img/icon_soboronin.png">
-<title>ページが見つかりません | そぼろ忍</title>
+<title>そぼろ忍 | ページが見つかりません</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<!-- 右下のマスコット(mascot.js が JavaScript で作る画像)を、早めに取得しておく。
-     mascot.js の sdImages の先頭と同じパスにしてください -->
-<link rel="preload" as="image" href="img/oc/soboronin/soboronin_sd_01.webp" type="image/webp">
-<!-- フォントのCSSは、ページの表示を止めないように、あとから読み込みます(届くまでは代わりのフォントで表示されます)。
-     アイコンは、フォントが届くまで隠しておきます(読み込み前は「close」などの文字名が見えてしまうため)。
-     新しいアイコンを使うときは、icon_names にその名前を追加してください
-     (アルファベット順・全ページ共通の同じURLにすると、ブラウザのキャッシュが効きます) -->
+<!-- 右下のマスコット(mascot.js が作る画像)を、早めに取得しておく。他の読み込みの邪魔にならないよう優先度は低め。
+     パスは mascot.js の sdImages の先頭から自動で入る -->
+<link rel="preload" as="image" href="img/oc/soboronin/soboronin_sd_01.webp" type="image/webp" fetchpriority="low">
+<!-- アイコンは、フォントが届くまで隠しておきます(読み込み前は「close」などの文字名が見えてしまうため) -->
 <script>
   (function () {
     document.documentElement.classList.add('js');
@@ -68,6 +67,8 @@
     setTimeout(showIcons, 2500);
   })();
 </script>
+<!-- フォントのCSSは、ページの表示を止めないように、あとから読み込みます(届くまでは代わりのフォントで表示されます)。
+     アイコンを自前の配信に切り替えるには: python tools/build.py --fetch-icons -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=casino,checklist,close,content_copy,edit,favorite,format_align_left,forum,ink_pen,live_tv,mail,more_horiz,movie,music_note,pause,pets,photo,photo_camera,play_arrow,shopping_bag,shuffle,smartphone,sms,sports_esports,storefront,swap_horiz,swords,tv_gen,tv_with_assistant,visibility,visibility_off,web_stories&display=block" media="print" onload="this.media='all'">
 <noscript>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=casino,checklist,close,content_copy,edit,favorite,format_align_left,forum,ink_pen,live_tv,mail,more_horiz,movie,music_note,pause,pets,photo,photo_camera,play_arrow,shopping_bag,shuffle,smartphone,sms,sports_esports,storefront,swap_horiz,swords,tv_gen,tv_with_assistant,visibility,visibility_off,web_stories&display=block">
@@ -75,6 +76,7 @@
 <link rel="preload" as="font" type="font/woff2" href="fonts/mplus1-regular.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="fonts/mplus1-medium.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="fonts/mplus1-bold.woff2" crossorigin>
+<!-- /build:head -->
 <link rel="stylesheet" href="common.css" />
 <style>
   header { margin-bottom: 8px; }
@@ -100,9 +102,16 @@
     transition: transform 0.12s ease, box-shadow 0.12s ease;
   }
 
-  .home-btn:hover {
-    transform: translate(-2px, -2px);
-    box-shadow: 4px 4px 0 var(--card-border);
+  @media (hover: hover) {
+    .home-btn:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 4px 4px 0 var(--card-border);
+    }
+  }
+
+  .home-btn:active {
+    transform: translate(2px, 2px);
+    box-shadow: 0 0 0 var(--card-border);
   }
 
   .home-btn:focus-visible {
@@ -110,12 +119,7 @@
     outline-offset: 2px;
   }
 
-  footer {
-    margin-top: 60px;
-    text-align: center;
-    color: var(--ink-dim);
-    font-size: 11.5px;
-  }
+  footer { margin-top: 60px; }
 </style>
 </head>
 <body>
