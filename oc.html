@@ -666,7 +666,7 @@
     color: var(--ink);
     margin: 16px 0 0;
     padding-top: 16px;
-    border-top: 1.5px dashed var(--card-border);
+    border-top: 1.5px solid var(--line-faint);
   }
 
   .oc-desc p { margin: 0 0 8px; }
@@ -1260,7 +1260,7 @@
           currentVoiceAudio.currentTime = 0;
         }
         currentVoiceAudio = audio;
-        audio.play();
+        audio.play().catch(function () { /* 再生できなかったときは、何もしない(ボタンは再生前の表示のまま) */ });
       } else {
         audio.pause();
       }

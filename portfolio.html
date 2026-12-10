@@ -658,7 +658,8 @@
   </button>
   <div class="lightbox-inner">
     <img class="lightbox-img" id="lightboxImg" src="" alt="" style="display:none;">
-    <iframe class="lightbox-video" id="lightboxVideo" src="" style="display:none;" allow="autoplay; encrypted-media" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+    <!-- 動画の枠(iframe)は、開くたびに JavaScript が作り直す(setVideo)。 -->
+    <iframe class="lightbox-video" id="lightboxVideo" style="display:none;" allow="autoplay; encrypted-media" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
     <p class="lightbox-cap" id="lightboxCap"></p>
     <a class="lightbox-yt" id="lightboxYt" href="#" target="_blank" rel="noopener noreferrer" hidden>YouTubeで見る</a>
     <p class="lightbox-count" id="lightboxCount" aria-live="polite"></p>
@@ -675,7 +676,24 @@
   const gallery = document.getElementById('gallery');
   const lightbox = document.getElementById('lightbox');
   const lightboxImg = document.getElementById('lightboxImg');
-  const lightboxVideo = document.getElementById('lightboxVideo');
+  let lightboxVideo = document.getElementById('lightboxVideo');
+
+  // 動画の枠は、src を書き換えずに、毎回新しく作って差し替える。
+  // (iframe の src を書き換えると、ブラウザの「戻る」の履歴が1つずつ増えてしまい、
+  //  「戻る」を押しても、まず動画の枠だけが戻って、ライトボックスが閉じなくなる。
+  //  新しく作った枠の最初の読み込みは、履歴を増やさない)
+  function setVideo(url) {
+    const f = document.createElement('iframe');
+    f.className = 'lightbox-video';
+    f.id = 'lightboxVideo';
+    f.allow = 'autoplay; encrypted-media';
+    f.allowFullscreen = true;
+    f.referrerPolicy = 'strict-origin-when-cross-origin';
+    f.style.display = url ? 'block' : 'none';
+    if (url) f.src = url;
+    lightboxVideo.replaceWith(f);
+    lightboxVideo = f;
+  }
   const lightboxCap = document.getElementById('lightboxCap');
   const lightboxYt = document.getElementById('lightboxYt');
   const filters = document.getElementById('filters');
@@ -871,16 +889,14 @@
     if (card.dataset.type === 'video') {
       const videoId = cleanVideoId(card.dataset.video);
       lightboxImg.style.display = 'none';
-      lightboxVideo.style.display = 'block';
-      lightboxVideo.src = 'https://www.youtube-nocookie.com/embed/' + videoId + '?autoplay=1';
+      setVideo('https://www.youtube-nocookie.com/embed/' + videoId + '?autoplay=1');
       lightboxYt.href = 'https://www.youtube.com/watch?v=' + videoId;
       lightboxYt.hidden = false;
     } else {
       const thumbImg = card.querySelector('.art-thumb > .art-img');
       // 拡大表示は、data-full(元画像)があればそれを、無ければサムネイルと同じ画像を使う
       const url = card.dataset.full || (thumbImg ? thumbImg.getAttribute('src') : '');
-      lightboxVideo.style.display = 'none';
-      lightboxVideo.src = '';
+      setVideo(''); // 動画の枠を空にする
       lightboxYt.hidden = true;
       lightboxImg.style.display = 'block';
       lightboxImg.src = url;
@@ -894,6 +910,10 @@
     lightboxCount.textContent = canNav ? (navIndex + 1) + ' / ' + navCards.length : '';
 
     lightbox.classList.add('open');
+    // 開いたとき履歴を1つ積む → スマホの「戻る」で、ページを離れずにライトボックスだけ閉じる
+    if (!wasOpen) {
+      try { history.pushState({ lightbox: true }, ''); lightboxPushed = true; } catch (err) { lightboxPushed = false; }
+    }
     lastFocus = card; // 閉じたときは、最後に見ていた作品へフォーカスを戻す
     setBackgroundInert(true);
     if (!wasOpen) lightboxClose.focus(); // 前後移動のときは、押したボタンにフォーカスを残す
@@ -920,13 +940,26 @@
     if (Math.abs(dx) >= 50 && Math.abs(dx) > Math.abs(dy) * 1.5) stepLightbox(dx < 0 ? 1 : -1);
   }, { passive: true });
 
+  let lightboxPushed = false; // 開いたときに履歴を積んだか
+
+  // ×・外側タップ・Esc から呼ぶ。履歴を積んでいたら1つ戻す(実際に閉じるのは、下の popstate)
   function closeLightbox() {
     if (!lightbox.classList.contains('open')) return;
+    if (lightboxPushed) { history.back(); return; }
+    finishClose();
+  }
+
+  // 「戻る」でも、×でも、最後はここで閉じる
+  window.addEventListener('popstate', function () {
+    if (lightbox.classList.contains('open')) { lightboxPushed = false; finishClose(); }
+  });
+
+  function finishClose() {
     lightbox.classList.remove('open');
     setBackgroundInert(false);
     if (lastFocus) lastFocus.focus();
     lightboxImg.src = '';
-    lightboxVideo.src = ''; // 埋め込み動画を停止
+    setVideo(''); // 埋め込み動画を停止(枠ごと外す)
   }
 
   document.getElementById('lightboxClose').addEventListener('click', closeLightbox);
