@@ -228,6 +228,8 @@ h1 {
   font-size: 12px;
 }
 
+/* 幅320px前後の細い端末は、何も選んでいなくても5つが入りきらないので、さらに詰める */
+
 .chips button.active {
   border-color: var(--ink);
   background: var(--ink);
@@ -239,21 +241,42 @@ h1 {
   outline-offset: 2px;
 }
 
+/* 所属チップ: 全部を同じ幅にして、選択中だけ文字の隣にアイコンを出す。
+   幅が選択で変わらないので、いくつ選んでも2行にならない。
+   (flex の flex-basis:0 で揃える。JS が display を書き換えても崩れない) */
+.chips.equal,
+.chips.fill {
+  flex-wrap: nowrap;
+}
+
+.chips.equal button,
+.chips.fill button {
+  flex: 1 1 0;
+  padding: 0;
+  gap: 4px;
+  font-size: 12px;
+}
+
 .chip-icon {
   flex: none;
-  width: 0;
+  width: 0; /* 未選択は幅0(画像は先に読み込んでおく) */
   height: 20px;
-  margin-left: -5px; /* 隠れている間は、gap の分も詰める */
+  margin-right: -4px; /* gap の分を打ち消す */
   opacity: 0;
-  border-radius: 50%;
-  background: var(--ink) center / 65% no-repeat;
-  transition: width 0.12s ease, margin 0.12s ease, opacity 0.12s ease;
+  background: center / contain no-repeat; /* 画像そのものを見せる。丸く切り抜くと、紋章の先端が見切れるので、切り抜かない */
+  transition: opacity 0.12s ease;
 }
 
 .chips button.active .chip-icon {
   width: 20px;
-  margin-left: 0;
+  margin-right: 0;
   opacity: 1;
+}
+
+/* 幅320px前後の細い端末は、アイコンを少し小さくして、文字が切れないようにする */
+@media (max-width: 340px) {
+  .chips button.active .chip-icon { width: 16px; height: 16px; }
+  .chips.equal button, .chips.fill button { gap: 3px; }
 }
 
 /* ==========================================================

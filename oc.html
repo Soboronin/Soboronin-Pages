@@ -707,7 +707,7 @@
   <!-- 世界観タブとつながる白い面。所属フィルターとキャスト一覧を入れる -->
   <div class="world-panel">
     <!-- 所属フィルター: とどのつまり(world-a)のキャラのみ対象。複数選択可(OR条件)。先頭の「すべて」はJSが作る -->
-    <div class="affil-filters chips fill" id="affilFilters" role="group" aria-label="所属で絞り込み"></div>
+    <div class="affil-filters chips equal" id="affilFilters" role="group" aria-label="所属で絞り込み"></div>
 
     <!-- キャスト一覧: 各キャラの thumb(顔アイコン)から自動生成。未指定なら点線のプレースホルダー -->
     <div class="cast-index" id="castIndex"></div>
@@ -1416,12 +1416,6 @@
     refreshCards(true);
     refreshCastIndex();
 
-    // スクロール位置によっては絞り込み結果が画面外になり、何が変わったか
-    // わからなくなることがあるので、キャスト一覧の先頭が見える位置に寄せる
-    const castIndexEl = document.getElementById('castIndex');
-    if (castIndexEl) {
-      castIndexEl.scrollIntoView({ behavior: SCROLL_SMOOTH, block: 'start' });
-    }
   });
 
   function applyWorldFilter(world) {
@@ -1431,7 +1425,7 @@
     activeAffils.clear();
     affilFilters.querySelectorAll('button').forEach(b => b.classList.remove('active'));
     syncAffilButtons();
-    affilFilters.style.display = world === AFFIL_WORLD ? 'flex' : 'none';
+    affilFilters.style.display = world === AFFIL_WORLD ? '' : 'none';
 
     refreshCastIndex();
     refreshCards(false);
